@@ -1,0 +1,13 @@
+import {colorBucket,hexToHsl} from "../src/color.js";
+import {suggestStyles} from "../src/suggest.js";
+import {readFileSync} from "fs";
+const rules=JSON.parse(readFileSync(new URL("../data/rules.json",import.meta.url)));
+let fail=0;const eq=(n,a,b)=>{if(a!==b){fail++;console.log("FAIL",n,"got",a,"want",b);}else console.log("ok  ",n);};
+const T=rules.bucketThresholds;
+eq("black",colorBucket("#000000",T),"black");eq("white",colorBucket("#ffffff",T),"white");
+eq("gray",colorBucket("#808080",T),"gray");eq("pastel pink",colorBucket("#f4b6d2",T),"pastel");
+eq("neon green",colorBucket("#39ff14",T),"bright");
+eq("kawaii top",suggestStyles(["#f4b6d2"],"character/cute print",rules).ranked[0],"kawaii");
+eq("pastel goth",suggestStyles(["#f4b6d2","#000000"],"solid",rules).ranked[0],"pastel goth");
+let threw=false;try{hexToHsl("pink")}catch{threw=true};eq("bad hex throws",threw,true);
+process.exit(fail?1:0);
